@@ -1,4 +1,28 @@
 # Overview
-In order to achieve protocol-agnostic latency estimation for H.264 video delivery, we insert the timestamp information directly into the H.264 bitstream. This document describes the inserting of such a timestamp as an _user data unregistered SEI message_ as defined in Annex D.1.7 section of the [H.264 specification](https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-H.264.2-201602-I!!PDF-E&type=items).
+In order to achieve protocol-agnostic latency estimation for H.264 video delivery, we insert the timestamp information directly into the H.264 bitstream. This document describes the insertion of such a timestamp as an _user data unregistered SEI message_ as defined in Annex D.1.7 section of the [H.264 specification](https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-H.264.2-201602-I!!PDF-E&type=items). When JigenTec's video monitoring detects the presence of this timestamp information, it will proceed to derive the network latency of video packet transmission.
 
-# Location of Message
+# Payload Format
+The payload of the timestamp SEI message is a 64-bit unsigned integer in big-endian byte order that contains the Unix time in microseconds. Each user data unregistered SEI message is identified by an UUID sequence. In the case of JigenTec's timestamp, the UUID is `7627DFE0-4924-4084-B98D-F2C9444B8E98`, or when represented in C byte array:
+```
+static const uint8_t uuid[] = {
+    0x76, 0x27, 0xDF, 0xE0, 0x49, 0x24, 0x40, 0x84,
+    0xB9, 0x8D, 0xF2, 0xC9, 0x44, 0x4B, 0x8E, 0x98,
+};
+```
+An example of a JigenTec timestamp SEI NAL containing the Unix timestamp `1616614807910000` (Wednesday, March 24, 2021 7:40:07.910 PM):
+```
+06 05 18 76 27 df e0 49 24 40 84 b9 8d f2 c9 44 4b 8e 98 00 05 be 4d 77 5d 36 70 80
+```
+- `06` is the NAL header with lower 5 bits indicating that it's a SEI
+- `05` is the SEI payload type indicating it's of type user data unregistered
+- `18` is the payload length indicating the payload is 24 bytes, including the UUID
+- `76 27 df e0 49 24 40 84 b9 8d f2 c9 44 4b 8e 98` is the UUID mentioned above indicating it contains a timestamp
+- `00 05 be 4d 77 5d 36 70` is the 64-bit value containing the timestamp `1616614807910000`
+- `80` is the
+
+# Position of SEI NAL
+The timestamp SEI messages should be inserted before each IDR NAL unit, and after all AUD, SPS, PPS, and other SEI NAL units.
+
+# Example
+The following is an example of a SEI timestamp NAL inserted before an IDR NAL:
+
