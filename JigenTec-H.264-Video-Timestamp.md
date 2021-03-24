@@ -18,11 +18,15 @@ An example of a JigenTec timestamp SEI NAL containing the Unix timestamp `161661
 - `18` is the payload length indicating the payload is 24 bytes, including the UUID
 - `76 27 df e0 49 24 40 84 b9 8d f2 c9 44 4b 8e 98` is the UUID mentioned above indicating it contains a timestamp
 - `00 05 be 4d 77 5d 36 70` is the 64-bit value containing the timestamp `1616614807910000`
-- `80` is the
+- `80` is the padding byte
 
 # Position of SEI NAL
 The timestamp SEI messages should be inserted before each IDR NAL unit, and after all AUD, SPS, PPS, and other SEI NAL units.
 
 # Example
-The following is an example of a SEI timestamp NAL inserted before an IDR NAL:
+The following is an example of a FLV frame containing SEI timestamp NAL inserted before the IDR NAL:
+
+![example1](https://raw.githubusercontent.com/jigentec/docs/main/2021-03-25T03%3A46%3A49%2C343856704%2B08%3A00.png?token=AC5DOSGQFXATCUPEJ7OL5NLAMTR22)
+
+The first AUD NAL:
 
